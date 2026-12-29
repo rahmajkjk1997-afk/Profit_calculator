@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة صافي الربح</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 380px;
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #1f2937;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #374151;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 4px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      flex: 1;
+      padding: 12px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    .reset-btn {
+      flex: 0.55;
+      background-color: #e5e7eb;
+      color: #1f2937;
+    }
+    .reset-btn:hover {
+      background-color: #d1d5db;
+    }
+    .result {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: #f3f4f6;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .profit { color: #16a34a; font-weight: bold; }
+    .loss { color: #dc2626; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>حاسبة صافي الربح</h2>
+
+    <label>سعر البيع ($)</label>
+    <input type="number" id="salePrice" placeholder="مثال: 50" step="0.01">
+
+    <label>تكلفة المنتج ($)</label>
+    <input type="number" id="costPrice" placeholder="مثال: 20" step="0.01">
+
+    <label>تكلفة الشحن ($)</label>
+    <input type="number" id="shipping" placeholder="مثال: 5" step="0.01">
+
+    <label>تكلفة الإعلانات ($)</label>
+    <input type="number" id="adsCost" placeholder="مثال: 8" step="0.01">
+
+    <label>عمولة المنصة (%)</label>
+    <input type="number" id="feePercent" placeholder="مثال: 13" step="0.1">
+
+    <div class="actions">
+      <button onclick="calculateProfit()">احسب الربح</button>
+      <button type="button" class="reset-btn" onclick="resetForm()">إعادة ضبط</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      أدخل الأرقام واضغط على زر الحساب
+    </div>
+  </div>
+
+  <script>
+    function calculateProfit() {
+      const salePrice = parseFloat(document.getElementById('salePrice').value) || 0;
+      const costPrice = parseFloat(document.getElementById('costPrice').value) || 0;
+      const shipping = parseFloat(document.getElementById('shipping').value) || 0;
+      const adsCost = parseFloat(document.getElementById('adsCost').value) || 0;
+      const feePercent = parseFloat(document.getElementById('feePercent').value) || 0;
+
+      const feeAmount = salePrice * (feePercent / 100);
+      const netProfit = salePrice - costPrice - shipping - adsCost - feeAmount;
+      const margin = salePrice > 0 ? (netProfit / salePrice) * 100 : 0;
+
+      const resultBox = document.getElementById('resultBox');
+      const statusClass = netProfit >= 0 ? 'profit' : 'loss';
+
+      resultBox.innerHTML = `
+        العمولة: <strong>$${feeAmount.toFixed(2)}</strong><br>
+        صافي الربح: <span class="${statusClass}">$${netProfit.toFixed(2)}</span><br>
+        هامش الربح: <strong>${margin.toFixed(1)}%</strong>
+      `;
+    }
+
+    function resetForm() {
+      ['salePrice', 'costPrice', 'shipping', 'adsCost', 'feePercent'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('resultBox').innerHTML = 'أدخل الأرقام واضغط على زر الحساب';
+    }
+  </script>
+
+</body>
+</html>
