@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="blue">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Net Profit Calculator</title>
   <style>
-    :root {
+    :root,
+    :root[data-theme="blue"] {
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #111827;
@@ -19,7 +20,7 @@
       --result-bg: #f3f4f6;
     }
 
-    body.theme-dark {
+    :root[data-theme="dark"] {
       --bg: #0f172a;
       --card: #1e293b;
       --text: #f8fafc;
@@ -33,7 +34,7 @@
       --result-bg: #0f172a;
     }
 
-    body.theme-green {
+    :root[data-theme="green"] {
       --bg: #ecfdf5;
       --card: #ffffff;
       --text: #064e3b;
@@ -47,9 +48,7 @@
       --result-bg: #ecfdf5;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       font-family: Arial, sans-serif;
@@ -61,6 +60,7 @@
       min-height: 100vh;
       margin: 0;
       padding: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .card {
@@ -87,8 +87,9 @@
 
     .themes button {
       flex: 1;
-      padding: 7px 8px;
-      font-size: 12px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--result-bg);
@@ -96,9 +97,13 @@
       cursor: pointer;
     }
 
-    .field {
-      margin-bottom: 12px;
+    .themes button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
+
+    .field { margin-bottom: 12px; }
 
     label {
       display: block;
@@ -118,9 +123,7 @@
       outline: none;
     }
 
-    input:focus {
-      border-color: var(--accent);
-    }
+    input:focus { border-color: var(--accent); }
 
     .actions {
       display: flex;
@@ -140,9 +143,7 @@
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
+    .btn-primary:hover { background-color: var(--accent-hover); }
 
     .btn-secondary {
       flex: 1;
@@ -173,9 +174,9 @@
     <h1>Net Profit Calculator</h1>
 
     <div class="themes">
-      <button type="button" onclick="setTheme('')">Blue</button>
-      <button type="button" onclick="setTheme('theme-dark')">Dark</button>
-      <button type="button" onclick="setTheme('theme-green')">Green</button>
+      <button type="button" data-theme-btn="blue" class="active" onclick="setTheme('blue')">Blue</button>
+      <button type="button" data-theme-btn="dark" onclick="setTheme('dark')">Dark</button>
+      <button type="button" data-theme-btn="green" onclick="setTheme('green')">Green</button>
     </div>
 
     <div class="field">
@@ -212,8 +213,11 @@
   </div>
 
   <script>
-    function setTheme(themeClass) {
-      document.body.className = themeClass;
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme-btn") === theme);
+      });
     }
 
     function calculateProfit() {
@@ -228,4 +232,19 @@
       const netProfit = price - totalCosts;
       const margin = price > 0 ? (netProfit / price) * 100 : 0;
 
-      document.getElementById("result").inner
+      document.getElementById("result").innerHTML = `
+        <strong>Net Profit:</strong> $${netProfit.toFixed(2)}<br />
+        <strong>Total Costs:</strong> $${totalCosts.toFixed(2)} (Fee: $${feeAmount.toFixed(2)})<br />
+        <strong>Profit Margin:</strong> ${margin.toFixed(1)}%
+      `;
+    }
+
+    function resetForm() {
+      ["price", "productCost", "shippingCost", "adSpend", "platformFee"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("result").textContent = "Enter values and click calculate";
+    }
+  </script>
+</body>
+</html>
