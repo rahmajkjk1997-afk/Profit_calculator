@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="blue">
 <head>
@@ -59,4 +58,209 @@
 
     body {
       font-family: Arial, sans-serif;
-      background-color: var(-
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .themes {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .themes button {
+      flex: 1;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--result-bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .themes button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .field { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--input-bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      flex: 2;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-text);
+      background-color: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      background-color: var(--secondary-btn);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background-color: var(--result-bg);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Net Profit Calculator</h1>
+
+    <div class="themes">
+      <button type="button" data-theme-btn="blue" class="active" onclick="setTheme('blue')">Blue</button>
+      <button type="button" data-theme-btn="dark" onclick="setTheme('dark')">Dark</button>
+      <button type="button" data-theme-btn="green" onclick="setTheme('green')">Green</button>
+    </div>
+
+    <div class="field">
+      <label for="price">Selling Price ($)</label>
+      <input type="number" id="price" placeholder="Example: 50" step="any" />
+    </div>
+
+    <div class="field">
+      <label for="productCost">Product Cost ($)</label>
+      <input type="number" id="productCost" placeholder="Example: 20" step="any" />
+    </div>
+
+    <div class="field">
+      <label for="shippingCost">Shipping Cost ($)</label>
+      <input type="number" id="shippingCost" placeholder="Example: 5" step="any" />
+    </div>
+
+    <div class="field">
+      <label for="adSpend">Ad Spend ($)</label>
+      <input type="number" id="adSpend" placeholder="Example: 8" step="any" />
+    </div>
+
+    <div class="field">
+      <label for="platformFee">Platform Fee (%)</label>
+      <input type="number" id="platformFee" placeholder="Example: 13" step="any" />
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" onclick="calculateProfit()">Calculate Profit</button>
+      <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div class="result" id="result" aria-live="polite">Enter values and click calculate</div>
+  </div>
+
+  <script>
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme-btn") === theme);
+      });
+    }
+
+    function calculateProfit() {
+      const price = parseFloat(document.getElementById("price").value) || 0;
+      const productCost = parseFloat(document.getElementById("productCost").value) || 0;
+      const shippingCost = parseFloat(document.getElementById("shippingCost").value) || 0;
+      const adSpend = parseFloat(document.getElementById("adSpend").value) || 0;
+      const feePercent = parseFloat(document.getElementById("platformFee").value) || 0;
+
+      const feeAmount = price * (feePercent / 100);
+      const totalCosts = productCost + shippingCost + adSpend + feeAmount;
+      const netProfit = price - totalCosts;
+      const margin = price > 0 ? (netProfit / price) * 100 : 0;
+
+      document.getElementById("result").innerHTML = `
+        <strong>Net Profit:</strong> $${netProfit.toFixed(2)}<br />
+        <strong>Total Costs:</strong> $${totalCosts.toFixed(2)} (Fee: $${feeAmount.toFixed(2)})<br />
+        <strong>Profit Margin:</strong> ${margin.toFixed(1)}%
+      `;
+    }
+
+    function resetForm() {
+      ["price", "productCost", "shippingCost", "adSpend", "platformFee"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("result").textContent = "Enter values and click calculate";
+    }
+  </script>
+</body>
+</html>
